@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="戏曲曲艺总览：走进京剧国粹与昆曲雅韵，对比中国五大戏曲剧种的流行区域、代表剧目与声腔特点。">
   <title>戏曲曲艺总览 - 拾遗录 · 中华非遗馆</title>
+  <link rel="icon" type="image/png" href="../images/logo.png">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-depth="1">
-<header class="siteheader">
+  <header class="siteheader">
     <div class="container headerinner">
       <a class="brand" href="../index.html" title="返回拾遗录首页">
-        <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志">
+        <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志" width="44" height="44" decoding="async">
         <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆</span></span>
       </a>
       <nav class="mainnav" aria-label="主导航">
@@ -27,7 +29,7 @@
           <li>
             <a href="../opera/index.html" class="active">戏曲曲艺</a>
             <div class="submenu">
-              <a href="../opera/index.html">戏曲曲艺总览</a>
+              <a href="../opera/index.html" class="active" aria-current="page">戏曲曲艺总览</a>
               <a href="../opera/peking.html">京剧脸谱艺术</a>
               <a href="../opera/kunqu.html">昆曲水磨雅韵</a>
             </div>
@@ -59,8 +61,8 @@
         </ul>
       </nav>
       <div class="searchbox">
-        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索">
-        <div id="searchresults" class="searchresults"></div>
+        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
+        <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
       </div>
     </div>
   </header>
@@ -68,15 +70,17 @@
   <main>
     <section class="pagehero">
       <div class="container">
-        <div class="breadcrumb"><a href="../index.html">首页</a> / 戏曲曲艺</div>
+        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a> / 戏曲曲艺</nav>
         <h1>戏曲曲艺 · 粉墨春秋一曲芳华</h1>
         <p>集文学、音乐、舞蹈、美术与武术于一体的东方舞台艺术，唱念做打间演绎家国情怀。</p>
       </div>
-    </section>    <section class="section">
+    </section>
+
+    <section class="section">
       <div class="container">
         <div class="grid2">
           <div class="card">
-            <img src="../images/opera1.jpg" alt="京剧脸谱">
+            <img src="../images/opera1.jpg" alt="京剧脸谱" width="800" height="480" decoding="async">
             <div class="cardbody">
               <span class="cardtag">人类非遗 · 国粹</span>
               <h3>京剧国粹：生旦净丑与脸谱色彩密码</h3>
@@ -85,7 +89,7 @@
             </div>
           </div>
           <div class="card">
-            <img src="../images/opera2.jpg" alt="昆曲水磨腔">
+            <img src="../images/opera2.jpg" alt="昆曲水磨腔" width="800" height="480" decoding="async">
             <div class="cardbody">
               <span class="cardtag">人类非遗 · 百戏之祖</span>
               <h3>昆曲雅韵：水磨清音与《牡丹亭》</h3>
@@ -94,18 +98,22 @@
             </div>
           </div>
         </div>
-        <div class="sidebox" style="margin-top:26px;">
+        <div class="sidebox sideboxspaced">
           <h3>中国五大戏曲剧种简要对比</h3>
-          <table class="datatable">
-            <thead><tr><th>剧种名称</th><th>流行区域</th><th>代表剧目</th><th>声腔特点</th></tr></thead>
-            <tbody>
-              <tr><td>京剧</td><td>全国范围</td><td>《霸王别姬》《空城计》《贵妃醉酒》</td><td>皮黄腔为主，高亢激昂、字正腔圆</td></tr>
-              <tr><td>越剧</td><td>江浙沪地区</td><td>《梁山伯与祝英台》《红楼梦》</td><td>清悠婉丽、优美动听、长于抒情</td></tr>
-              <tr><td>黄梅戏</td><td>安徽、湖北、江西</td><td>《天仙配》《女驸马》</td><td>淳朴流畅、明快悦耳、贴近生活</td></tr>
-              <tr><td>评剧</td><td>华北、东北</td><td>《花为媒》《秦香莲》</td><td>通俗易懂、吐字清晰、生活气息浓</td></tr>
-              <tr><td>豫剧</td><td>河南及中原地区</td><td>《花木兰》《穆桂英挂帅》</td><td>铿锵大气、抑扬有度、行腔酣畅</td></tr>
-            </tbody>
-          </table>
+          <div class="tablewrap">
+            <table class="datatable">
+              <thead>
+                <tr><th>剧种名称</th><th>流行区域</th><th>代表剧目</th><th>声腔特点</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>京剧</td><td>全国范围</td><td>《霸王别姬》《空城计》《贵妃醉酒》</td><td>皮黄腔为主，高亢激昂、字正腔圆</td></tr>
+                <tr><td>越剧</td><td>江浙沪地区</td><td>《梁山伯与祝英台》《红楼梦》</td><td>清悠婉丽、优美动听、长于抒情</td></tr>
+                <tr><td>黄梅戏</td><td>安徽、湖北、江西</td><td>《天仙配》《女驸马》</td><td>淳朴流畅、明快悦耳、贴近生活</td></tr>
+                <tr><td>评剧</td><td>华北、东北</td><td>《花为媒》《秦香莲》</td><td>通俗易懂、吐字清晰、生活气息浓</td></tr>
+                <tr><td>豫剧</td><td>河南及中原地区</td><td>《花木兰》《穆桂英挂帅》</td><td>铿锵大气、抑扬有度、行腔酣畅</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -116,15 +124,15 @@
       <div class="footergrid">
         <div>
           <h4>关于拾遗录 · 中华非遗馆</h4>
-          <p style="font-size:14px;">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
+          <p class="footerdesc">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
         </div>
         <div>
           <h4>友情链接</h4>
           <div class="friendlinks">
-            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener">中国非物质文化遗产网</a>
-            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener">故宫博物院</a>
-            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener">中国国家博物馆</a>
-            <a href="https://www.nlc.cn/" target="_blank" rel="noopener">中国国家图书馆</a>
+            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener noreferrer">中国非物质文化遗产网</a>
+            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener noreferrer">故宫博物院</a>
+            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener noreferrer">中国国家博物馆</a>
+            <a href="https://www.nlc.cn/" target="_blank" rel="noopener noreferrer">中国国家图书馆</a>
             <a href="../youth/guestbook.html">在线留言与投稿</a>
           </div>
         </div>
@@ -140,7 +148,7 @@
     </div>
   </footer>
 
-  <button id="backtop" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
+  <button id="backtop" type="button" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
   <script src="../js/main.js"></script>
 </body>
 </html>

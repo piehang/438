@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="拾遗录 · 中华非遗馆，面向高校大学生的中华优秀传统文化数字展馆，涵盖传统工艺、戏曲曲艺、民俗节庆、茶道食韵与青春传承五大频道。">
   <title>首页 - 拾遗录 · 中华非遗馆</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-depth="0">
-<header class="siteheader">
+  <header class="siteheader">
     <div class="container headerinner">
       <a class="brand" href="index.html" title="返回拾遗录首页">
-        <img src="images/logo.png" alt="拾遗录中华非遗馆印章标志">
+        <img src="images/logo.png" alt="拾遗录中华非遗馆印章标志" width="44" height="44" decoding="async">
         <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆</span></span>
       </a>
       <nav class="mainnav" aria-label="主导航">
         <ul>
-          <li><a href="index.html" class="active">首页</a></li>
+          <li><a href="index.html" class="active" aria-current="page">首页</a></li>
           <li>
             <a href="craft/index.html">传统工艺</a>
             <div class="submenu">
@@ -59,27 +61,47 @@
         </ul>
       </nav>
       <div class="searchbox">
-        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索">
-        <div id="searchresults" class="searchresults"></div>
+        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
+        <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="herosection">
+    <h1 class="sr-only">拾遗录 · 中华非遗馆</h1>
+
+    <section class="herosection" aria-label="非遗专题轮播">
       <div class="container">
-        <div class="carousel">
+        <div class="carousel" role="region" aria-roledescription="carousel" aria-label="重点非遗推荐轮播">
           <div class="slides">
-            <div class="slide active"><img src="images/banner1.jpg" alt="匠心传千载非遗耀青春"><div class="slidecap"><h2>匠心传千载 · 非遗耀青春</h2><p>探索苏绣、青花瓷、京剧昆曲与二十四节气的东方美学密码</p></div></div>
-            <div class="slide"><img src="images/banner2.jpg" alt="京剧脸谱与昆曲雅韵"><div class="slidecap"><h2>水磨腔里听江南 · 生旦净丑绘国粹</h2><p>走近京剧脸谱艺术与昆曲雅韵，聆听跨越六百年的戏曲清音</p></div></div>
-            <div class="slide"><img src="images/banner3.jpg" alt="二十四节气与中华茶道"><div class="slidecap"><h2>四时有序 · 一盏清茶话节气</h2><p>从立春到大寒，从潮汕工夫茶到端午龙舟，感受中国人诗意的生活智慧</p></div></div>
+            <div class="slide active" aria-hidden="false">
+              <img src="images/banner1.jpg" alt="匠心传千载非遗耀青春" width="1200" height="440" decoding="async">
+              <div class="slidecap">
+                <h2>匠心传千载 · 非遗耀青春</h2>
+                <p>探索苏绣、青花瓷、京剧昆曲与二十四节气的东方美学密码</p>
+              </div>
+            </div>
+            <div class="slide" aria-hidden="true">
+              <img src="images/banner2.jpg" alt="京剧脸谱与昆曲雅韵" width="1200" height="440" loading="lazy" decoding="async">
+              <div class="slidecap">
+                <h2>水磨腔里听江南 · 生旦净丑绘国粹</h2>
+                <p>走近京剧脸谱艺术与昆曲雅韵，聆听跨越六百年的戏曲清音</p>
+              </div>
+            </div>
+            <div class="slide" aria-hidden="true">
+              <img src="images/banner3.jpg" alt="二十四节气与中华茶道" width="1200" height="440" loading="lazy" decoding="async">
+              <div class="slidecap">
+                <h2>四时有序 · 一盏清茶话节气</h2>
+                <p>从立春到大寒，从潮汕工夫茶到端午龙舟，感受中国人诗意的生活智慧</p>
+              </div>
+            </div>
           </div>
-          <button id="prevslide" class="carouselbtn carouselprev" aria-label="上一张">&lsaquo;</button>
-          <button id="nextslide" class="carouselbtn carouselnext" aria-label="下一张">&rsaquo;</button>
+          <button id="prevslide" type="button" class="carouselbtn carouselprev" aria-label="上一张">&lsaquo;</button>
+          <button id="nextslide" type="button" class="carouselbtn carouselnext" aria-label="下一张">&rsaquo;</button>
           <div class="carouseldots">
-            <button class="dot active" aria-label="轮播1"></button>
-            <button class="dot" aria-label="轮播2"></button>
-            <button class="dot" aria-label="轮播3"></button>
+            <button type="button" class="dot active" aria-label="切换到第 1 张轮播" aria-pressed="true"></button>
+            <button type="button" class="dot" aria-label="切换到第 2 张轮播" aria-pressed="false"></button>
+            <button type="button" class="dot" aria-label="切换到第 3 张轮播" aria-pressed="false"></button>
           </div>
         </div>
       </div>
@@ -93,7 +115,7 @@
         </div>
         <div class="grid5">
           <div class="card">
-            <img src="images/craft1.jpg" alt="传统工艺">
+            <img src="images/craft1.jpg" alt="传统工艺" width="800" height="480" loading="lazy" decoding="async">
             <div class="cardbody">
               <span class="cardtag">频道一</span>
               <h3>传统工艺</h3>
@@ -102,7 +124,7 @@
             </div>
           </div>
           <div class="card">
-            <img src="images/opera1.jpg" alt="戏曲曲艺">
+            <img src="images/opera1.jpg" alt="戏曲曲艺" width="800" height="480" loading="lazy" decoding="async">
             <div class="cardbody">
               <span class="cardtag">频道二</span>
               <h3>戏曲曲艺</h3>
@@ -111,7 +133,7 @@
             </div>
           </div>
           <div class="card">
-            <img src="images/folk1.jpg" alt="民俗节庆">
+            <img src="images/folk1.jpg" alt="民俗节庆" width="800" height="480" loading="lazy" decoding="async">
             <div class="cardbody">
               <span class="cardtag">频道三</span>
               <h3>民俗节庆</h3>
@@ -120,7 +142,7 @@
             </div>
           </div>
           <div class="card">
-            <img src="images/tea1.jpg" alt="茶道食韵">
+            <img src="images/tea1.jpg" alt="茶道食韵" width="800" height="480" loading="lazy" decoding="async">
             <div class="cardbody">
               <span class="cardtag">频道四</span>
               <h3>茶道食韵</h3>
@@ -129,7 +151,7 @@
             </div>
           </div>
           <div class="card">
-            <img src="images/youth1.jpg" alt="青春传承">
+            <img src="images/youth1.jpg" alt="青春传承" width="800" height="480" loading="lazy" decoding="async">
             <div class="cardbody">
               <span class="cardtag">频道五</span>
               <h3>青春传承</h3>
@@ -141,12 +163,12 @@
       </div>
     </section>
 
-    <section class="section" style="padding-top:8px;">
+    <section class="section sectiontight" aria-label="古韵音频赏析">
       <div class="container">
         <div class="audiocard">
-          <div>
-            <h3 style="color:var(--primary);margin-bottom:4px;">古韵清音 · 传统五声音阶赏析</h3>
-            <p style="font-size:14px;color:var(--muted);">点击播放馆藏定制五声音阶古琴风轻音乐，伴随清雅弦音漫步中华非遗数字展馆。</p>
+          <div class="audiocardinfo">
+            <h2 class="audiocardtitle">古韵清音 · 传统五声音阶赏析</h2>
+            <p class="audiocarddesc">点击播放馆藏定制五声音阶古琴风轻音乐，伴随清雅弦音漫步中华非遗数字展馆。</p>
           </div>
           <audio controls preload="metadata">
             <source src="media/guqin.wav" type="audio/wav">
@@ -164,7 +186,7 @@
         </div>
         <div class="grid3">
           <div class="card">
-            <img src="images/craft2.jpg" alt="景德镇青花瓷">
+            <img src="images/craft2.jpg" alt="景德镇青花瓷" width="800" height="480" loading="lazy" decoding="async">
             <div class="cardbody">
               <span class="cardtag">传统工艺</span>
               <h3>景德镇手工制瓷技艺</h3>
@@ -173,7 +195,7 @@
             </div>
           </div>
           <div class="card">
-            <img src="images/folk1.jpg" alt="二十四节气">
+            <img src="images/folk1.jpg" alt="二十四节气" width="800" height="480" loading="lazy" decoding="async">
             <div class="cardbody">
               <span class="cardtag">民俗节庆</span>
               <h3>二十四节气：中国人的时间诗学</h3>
@@ -182,7 +204,7 @@
             </div>
           </div>
           <div class="card">
-            <img src="images/youth1.jpg" alt="双向交流留言">
+            <img src="images/youth1.jpg" alt="双向交流留言" width="800" height="480" loading="lazy" decoding="async">
             <div class="cardbody">
               <span class="cardtag">青春传承</span>
               <h3>校园非遗互动与留言板</h3>
@@ -200,15 +222,15 @@
       <div class="footergrid">
         <div>
           <h4>关于拾遗录 · 中华非遗馆</h4>
-          <p style="font-size:14px;">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
+          <p class="footerdesc">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
         </div>
         <div>
           <h4>友情链接</h4>
           <div class="friendlinks">
-            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener">中国非物质文化遗产网</a>
-            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener">故宫博物院</a>
-            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener">中国国家博物馆</a>
-            <a href="https://www.nlc.cn/" target="_blank" rel="noopener">中国国家图书馆</a>
+            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener noreferrer">中国非物质文化遗产网</a>
+            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener noreferrer">故宫博物院</a>
+            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener noreferrer">中国国家博物馆</a>
+            <a href="https://www.nlc.cn/" target="_blank" rel="noopener noreferrer">中国国家图书馆</a>
             <a href="youth/guestbook.html">在线留言与投稿</a>
           </div>
         </div>
@@ -224,7 +246,7 @@
     </div>
   </footer>
 
-  <button id="backtop" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
+  <button id="backtop" type="button" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
   <script src="js/main.js"></script>
 </body>
 </html>

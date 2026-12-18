@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="景德镇手工制瓷技艺专题：了解青花、玲珑、粉彩、颜色釉四大名瓷、核心手工制瓷工序与“景漂”青年传承。">
   <title>景德镇手工制瓷技艺 - 拾遗录 · 中华非遗馆</title>
+  <link rel="icon" type="image/png" href="../images/logo.png">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-depth="1">
-<header class="siteheader">
+  <header class="siteheader">
     <div class="container headerinner">
       <a class="brand" href="../index.html" title="返回拾遗录首页">
-        <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志">
+        <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志" width="44" height="44" decoding="async">
         <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆</span></span>
       </a>
       <nav class="mainnav" aria-label="主导航">
@@ -21,7 +23,7 @@
             <div class="submenu">
               <a href="../craft/index.html">传统工艺总览</a>
               <a href="../craft/suzhou.html">苏绣针韵</a>
-              <a href="../craft/porcelain.html">景德镇手工制瓷</a>
+              <a href="../craft/porcelain.html" class="active" aria-current="page">景德镇手工制瓷</a>
             </div>
           </li>
           <li>
@@ -59,8 +61,8 @@
         </ul>
       </nav>
       <div class="searchbox">
-        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索">
-        <div id="searchresults" class="searchresults"></div>
+        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
+        <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
       </div>
     </div>
   </header>
@@ -68,13 +70,15 @@
   <main>
     <section class="pagehero">
       <div class="container">
-        <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="index.html">传统工艺</a> / 景德镇手工制瓷</div>
+        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a> / <a href="index.html">传统工艺</a> / 景德镇手工制瓷</nav>
         <h1>景德镇手工制瓷 · 千年窑火青花韵</h1>
         <p>“共计一坯工力，过手七十二，方克成器”，一探世界瓷都的匠心密码。</p>
       </div>
-    </section>    <div class="container articlelayout">
+    </section>
+
+    <div class="container articlelayout">
       <article class="articlemain">
-        <img class="articlecover" src="../images/craft2.jpg" alt="景德镇青花瓷插画">
+        <img class="articlecover" src="../images/craft2.jpg" alt="景德镇青花瓷插画" width="800" height="480" decoding="async">
         <h2>一、瓷都传奇与四大名瓷</h2>
         <p>景德镇自汉代开始烧陶，宋景德年间因御赐年号得名。明清时期设立御窑厂，汇集天下能工巧匠，形成了分工极细的手工制瓷体系。景德镇传统名瓷以<strong>青花、玲珑、粉彩、颜色釉</strong>最为著名，其中青花瓷以氧化钴为着色剂，在素坯上描绘纹饰后罩透明釉，经 1300℃ 以上高温一次烧成，幽靓雅致、永不褪色。</p>
         <h2>二、核心手工制瓷工序</h2>
@@ -114,15 +118,15 @@
       <div class="footergrid">
         <div>
           <h4>关于拾遗录 · 中华非遗馆</h4>
-          <p style="font-size:14px;">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
+          <p class="footerdesc">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
         </div>
         <div>
           <h4>友情链接</h4>
           <div class="friendlinks">
-            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener">中国非物质文化遗产网</a>
-            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener">故宫博物院</a>
-            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener">中国国家博物馆</a>
-            <a href="https://www.nlc.cn/" target="_blank" rel="noopener">中国国家图书馆</a>
+            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener noreferrer">中国非物质文化遗产网</a>
+            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener noreferrer">故宫博物院</a>
+            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener noreferrer">中国国家博物馆</a>
+            <a href="https://www.nlc.cn/" target="_blank" rel="noopener noreferrer">中国国家图书馆</a>
             <a href="../youth/guestbook.html">在线留言与投稿</a>
           </div>
         </div>
@@ -138,7 +142,7 @@
     </div>
   </footer>
 
-  <button id="backtop" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
+  <button id="backtop" type="button" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
   <script src="../js/main.js"></script>
 </body>
 </html>

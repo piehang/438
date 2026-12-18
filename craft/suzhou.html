@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="苏绣针韵专题：介绍苏绣的历史渊源、劈丝套针、乱针绣与双面绣技法及其当代校园文创价值。">
   <title>苏绣针韵 - 拾遗录 · 中华非遗馆</title>
+  <link rel="icon" type="image/png" href="../images/logo.png">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-depth="1">
-<header class="siteheader">
+  <header class="siteheader">
     <div class="container headerinner">
       <a class="brand" href="../index.html" title="返回拾遗录首页">
-        <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志">
+        <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志" width="44" height="44" decoding="async">
         <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆</span></span>
       </a>
       <nav class="mainnav" aria-label="主导航">
@@ -20,7 +22,7 @@
             <a href="../craft/index.html" class="active">传统工艺</a>
             <div class="submenu">
               <a href="../craft/index.html">传统工艺总览</a>
-              <a href="../craft/suzhou.html">苏绣针韵</a>
+              <a href="../craft/suzhou.html" class="active" aria-current="page">苏绣针韵</a>
               <a href="../craft/porcelain.html">景德镇手工制瓷</a>
             </div>
           </li>
@@ -59,8 +61,8 @@
         </ul>
       </nav>
       <div class="searchbox">
-        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索">
-        <div id="searchresults" class="searchresults"></div>
+        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
+        <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
       </div>
     </div>
   </header>
@@ -68,13 +70,15 @@
   <main>
     <section class="pagehero">
       <div class="container">
-        <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="index.html">传统工艺</a> / 苏绣针韵</div>
+        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a> / <a href="index.html">传统工艺</a> / 苏绣针韵</nav>
         <h1>苏绣针韵 · 江南刺绣美学</h1>
         <p>两千余年吴地文脉孕育的指尖艺术，展现“平、齐、细、密、和、光、顺、匀”八字真谛。</p>
       </div>
-    </section>    <div class="container articlelayout">
+    </section>
+
+    <div class="container articlelayout">
       <article class="articlemain">
-        <img class="articlecover" src="../images/craft1.jpg" alt="苏绣针韵插画">
+        <img class="articlecover" src="../images/craft1.jpg" alt="苏绣针韵插画" width="800" height="480" decoding="async">
         <h2>一、历史渊源与艺术地位</h2>
         <p>苏绣发源于苏州吴县一带，早在三国时期便有记载，至明清时期达到鼎盛，苏州城内“家家养蚕，户户刺绣”。2006年，苏绣经国务院批准列入第一批国家级非物质文化遗产名录。它不仅承载着江南温婉灵秀的审美意趣，更吸收了中国传统水墨画的留白与晕染理念，实现了“以针代笔、以线润色”的艺术境界。</p>
         <h2>二、精妙绝伦的核心技法</h2>
@@ -106,7 +110,7 @@
         </div>
         <div class="sidebox">
           <h3>互动推荐</h3>
-          <p style="font-size:14px;color:var(--muted);margin-bottom:12px;">看完苏绣介绍，去测测你的非遗知识储备吧！</p>
+          <p class="sideboxdesc sideboxdesccta">看完苏绣介绍，去测测你的非遗知识储备吧！</p>
           <a class="btn" href="../youth/quiz.html">开始非遗闯关</a>
         </div>
       </aside>
@@ -118,15 +122,15 @@
       <div class="footergrid">
         <div>
           <h4>关于拾遗录 · 中华非遗馆</h4>
-          <p style="font-size:14px;">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
+          <p class="footerdesc">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
         </div>
         <div>
           <h4>友情链接</h4>
           <div class="friendlinks">
-            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener">中国非物质文化遗产网</a>
-            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener">故宫博物院</a>
-            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener">中国国家博物馆</a>
-            <a href="https://www.nlc.cn/" target="_blank" rel="noopener">中国国家图书馆</a>
+            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener noreferrer">中国非物质文化遗产网</a>
+            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener noreferrer">故宫博物院</a>
+            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener noreferrer">中国国家博物馆</a>
+            <a href="https://www.nlc.cn/" target="_blank" rel="noopener noreferrer">中国国家图书馆</a>
             <a href="../youth/guestbook.html">在线留言与投稿</a>
           </div>
         </div>
@@ -142,7 +146,7 @@
     </div>
   </footer>
 
-  <button id="backtop" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
+  <button id="backtop" type="button" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
   <script src="../js/main.js"></script>
 </body>
 </html>

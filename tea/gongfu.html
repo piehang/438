@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="潮汕工夫茶道专题：详解中国六大基本茶类发酵工艺与潮汕工夫茶备器烫杯、高冲刮沫、关公巡城等冲泡礼仪。">
   <title>潮汕工夫茶道 - 拾遗录 · 中华非遗馆</title>
+  <link rel="icon" type="image/png" href="../images/logo.png">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-depth="1">
-<header class="siteheader">
+  <header class="siteheader">
     <div class="container headerinner">
       <a class="brand" href="../index.html" title="返回拾遗录首页">
-        <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志">
+        <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志" width="44" height="44" decoding="async">
         <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆</span></span>
       </a>
       <nav class="mainnav" aria-label="主导航">
@@ -44,7 +46,7 @@
             <a href="../tea/index.html" class="active">茶道食韵</a>
             <div class="submenu">
               <a href="../tea/index.html">茶道食韵总览</a>
-              <a href="../tea/gongfu.html">潮汕工夫茶道</a>
+              <a href="../tea/gongfu.html" class="active" aria-current="page">潮汕工夫茶道</a>
               <a href="../tea/food.html">中华节令食韵</a>
             </div>
           </li>
@@ -59,8 +61,8 @@
         </ul>
       </nav>
       <div class="searchbox">
-        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索">
-        <div id="searchresults" class="searchresults"></div>
+        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
+        <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
       </div>
     </div>
   </header>
@@ -68,13 +70,15 @@
   <main>
     <section class="pagehero">
       <div class="container">
-        <div class="breadcrumb"><a href="../index.html">首页</a> / <a href="index.html">茶道食韵</a> / 潮汕工夫茶道</div>
+        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a> / <a href="index.html">茶道食韵</a> / 潮汕工夫茶道</nav>
         <h1>中国茶道 · 六大茶类与工夫茶艺</h1>
         <p>“寒夜客来茶当酒”，领略茶器相配、火候精准的东方待客之道。</p>
       </div>
-    </section>    <div class="container articlelayout">
+    </section>
+
+    <div class="container articlelayout">
       <article class="articlemain">
-        <img class="articlecover" src="../images/tea1.jpg" alt="潮汕工夫茶道">
+        <img class="articlecover" src="../images/tea1.jpg" alt="潮汕工夫茶道" width="800" height="480" decoding="async">
         <h2>一、中国六大基本茶类</h2>
         <p>依据加工工艺与发酵程度的不同，中国茶分为<strong>绿茶（不发酵）、白茶（微发酵）、黄茶（轻发酵）、乌龙茶/青茶（半发酵）、红茶（全发酵）、黑茶（后发酵）</strong>六大茶类。西湖龙井、武夷岩茶、安溪铁观音、祁门红茶、普洱茶等名茶制作技艺均已列入国家级非遗。</p>
         <h2>二、潮汕工夫茶核心冲泡步骤</h2>
@@ -97,7 +101,7 @@
         </div>
         <div class="sidebox">
           <h3>大学生品茶小贴士</h3>
-          <p style="font-size:14px;color:var(--muted);">复习备考时宜泡一杯清香绿茶或乌龙茶，既提神醒脑又比高糖饮料更健康，水温控制在 85℃-95℃ 口感最佳。</p>
+          <p class="sideboxdesc">复习备考时宜泡一杯清香绿茶或乌龙茶，既提神醒脑又比高糖饮料更健康，水温控制在 85℃-95℃ 口感最佳。</p>
         </div>
       </aside>
     </div>
@@ -108,15 +112,15 @@
       <div class="footergrid">
         <div>
           <h4>关于拾遗录 · 中华非遗馆</h4>
-          <p style="font-size:14px;">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
+          <p class="footerdesc">本网站面向高校大学生群体，聚焦传统工艺、戏曲曲艺、民俗节庆、茶道食韵与校园传承五大板块，以数字展陈与互动科普形式弘扬中华优秀传统文化。</p>
         </div>
         <div>
           <h4>友情链接</h4>
           <div class="friendlinks">
-            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener">中国非物质文化遗产网</a>
-            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener">故宫博物院</a>
-            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener">中国国家博物馆</a>
-            <a href="https://www.nlc.cn/" target="_blank" rel="noopener">中国国家图书馆</a>
+            <a href="https://www.ihchina.cn/" target="_blank" rel="noopener noreferrer">中国非物质文化遗产网</a>
+            <a href="https://www.dpm.org.cn/" target="_blank" rel="noopener noreferrer">故宫博物院</a>
+            <a href="https://www.chnmuseum.cn/" target="_blank" rel="noopener noreferrer">中国国家博物馆</a>
+            <a href="https://www.nlc.cn/" target="_blank" rel="noopener noreferrer">中国国家图书馆</a>
             <a href="../youth/guestbook.html">在线留言与投稿</a>
           </div>
         </div>
@@ -132,7 +136,7 @@
     </div>
   </footer>
 
-  <button id="backtop" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
+  <button id="backtop" type="button" class="backtop" title="返回顶部" aria-label="返回顶部">&uarr;</button>
   <script src="../js/main.js"></script>
 </body>
 </html>
