@@ -1,21 +1,32 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="中华节令食韵专题：了解清明青团、端午粽子、中秋月饼、重阳花糕及山西老陈醋、郫县豆瓣等国家级饮食非遗技艺。">
+  <meta name="theme-color" content="#F5EFE4">
   <title>中华节令食韵 - 拾遗录 · 中华非遗馆</title>
   <link rel="icon" type="image/png" href="../images/logo.png">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-depth="1">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="readbar" aria-hidden="true"></div>
+
+  <div class="topbar">
+    <div class="container">
+      <span><strong>拾遗录</strong>　中华优秀传统文化数字展馆</span>
+      <span class="topbar-meta">面向高校青年 · 五大频道 · 十六座展厅</span>
+    </div>
+  </div>
+
   <header class="siteheader">
     <div class="container headerinner">
       <a class="brand" href="../index.html" title="返回拾遗录首页">
         <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志" width="44" height="44" decoding="async">
-        <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆</span></span>
+        <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆 · SHIYILU MUSEUM</span></span>
       </a>
-      <nav class="mainnav" aria-label="主导航">
+      <nav class="mainnav" id="mainnav" aria-label="主导航">
         <ul>
           <li><a href="../index.html">首页</a></li>
           <li>
@@ -60,27 +71,41 @@
           </li>
         </ul>
       </nav>
-      <div class="searchbox">
-        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
-        <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
+      <div class="headeractions">
+        <div class="searchbox">
+          <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
+          <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
+        </div>
+        <button type="button" class="navtoggle" aria-expanded="false" aria-controls="mainnav" aria-label="展开导航菜单"><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <main>
-    <section class="pagehero">
+  <main id="main">
+    <section class="pagehero" data-glyph="味">
       <div class="container">
-        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a> / <a href="index.html">茶道食韵</a> / 中华节令食韵</nav>
+        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a><span class="sep">/</span><a href="index.html">茶道食韵</a><span class="sep">/</span><span>中华节令食韵</span></nav>
+        <span class="eyebrow">Tea · 专题厅 贰</span>
         <h1>非遗食韵 · 应时而食的匠心风味</h1>
         <p>每一道流传百年的传统美食背后，都是先民对食材发酵、火候掌控与节令养生的深刻理解。</p>
+        <div class="pagehero-meta">
+          <span>节令点心</span>
+          <span>国家级饮食非遗技艺</span>
+          <span>阅读约 3 分钟</span>
+        </div>
       </div>
     </section>
 
     <div class="container articlelayout">
-      <article class="articlemain">
-        <img class="articlecover" src="../images/tea2.jpg" alt="中华节令食韵" width="800" height="480" decoding="async">
+      <article class="articlemain reveal">
+        <img class="articlecover" src="../images/tea2.jpg" alt="节令点心" width="800" height="480" decoding="async">
+        <p class="articlecaption">青团 · 艾草汁揉入糯米粉，裹进豆沙或芝麻馅——把整个春天包进一枚青团里。</p>
+
+        <p class="lead">不时不食。中国人的餐桌，是一卷跟着节气翻页的食谱：清明青团、端午粽子、中秋月饼、重阳花糕……每一口，都是时间发酵出的风味。</p>
+
         <h2>一、顺应四时的传统节令点心</h2>
         <p>中国人讲究“不时不食”，将节气变化融入一日三餐的仪式感：清明时节采摘鲜嫩艾草捣汁揉入糯米粉，制成清香软糯的<strong>青团</strong>；端午以箬叶裹糯米制成南北咸甜各异的<strong>粽子</strong>；中秋雕花木模压制皮薄馅足的<strong>苏式与广式月饼</strong>；重阳则蒸制寓意步步高升的<strong>花糕</strong>。</p>
+
         <h2>二、国家级饮食类非遗技艺代表</h2>
         <div class="tablewrap">
           <table class="datatable">
@@ -95,17 +120,32 @@
             </tbody>
           </table>
         </div>
+
+        <p class="article-end">拾遗录 · 茶道食韵</p>
       </article>
+
       <aside class="sidebar">
-        <div class="sidebox">
+        <div class="sidebox reveal">
           <h3>本频道导航</h3>
           <ul class="sidelist">
             <li><a href="index.html">茶道食韵总览</a></li>
             <li><a href="gongfu.html">潮汕工夫茶道</a></li>
-            <li><strong>中华节令食韵（当前页）</strong></li>
+            <li class="is-current">中华节令食韵（当前页）</li>
           </ul>
         </div>
+        <div class="sidebox reveal" data-delay="1">
+          <h3>互动推荐</h3>
+          <p class="sideboxdesc">六大茶类、节令点心与非遗技艺，去闯关测一测你的非遗知识储备吧！</p>
+          <a class="btn" href="../youth/quiz.html">开始非遗闯关 <span class="arrow" aria-hidden="true">&rarr;</span></a>
+        </div>
       </aside>
+    </div>
+
+    <div class="container">
+      <nav class="pager" aria-label="上下篇导航">
+        <a href="gongfu.html"><span>&larr; 上一篇</span><strong>潮汕工夫茶道</strong></a>
+        <a class="next" href="../youth/index.html"><span>下一频道 &rarr;</span><strong>青春传承 · 非遗进校园</strong></a>
+      </nav>
     </div>
   </main>
 
@@ -128,12 +168,13 @@
         </div>
         <div class="contactinfo">
           <h4>联系方式</h4>
-          <p>所属学号：202604050438</p>
-          <p>联系地址：广东省清远市清城区环城东路38号</p>
+          <p><strong>学号</strong>202604050438</p>
+          <p><strong>地址</strong>广东省清远市清城区环城东路38号</p>
         </div>
       </div>
       <div class="copyright">
-        Copyright &copy; 2026 拾遗录 · 中华非遗馆 版权所有 | 学号：202604050438 | 地址：广东省清远市清城区环城东路38号
+        <span>Copyright &copy; 2026 拾遗录 · 中华非遗馆 版权所有</span>
+        <span>学号：202604050438 · 地址：广东省清远市清城区环城东路38号</span>
       </div>
     </div>
   </footer>
