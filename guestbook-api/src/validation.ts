@@ -12,6 +12,8 @@ export const MAX_NAME_LEN = 40;
 export const MAX_TEXT_LEN = 500;
 export const DEFAULT_PAGE_LIMIT = 20;
 export const MAX_PAGE_LIMIT = 50;
+export const MAX_BATCH_DELETE_IDS = 50;
+export const MAX_SEARCH_LEN = 100;
 
 const EXACT_ALLOWED_ORIGINS = new Set([
   "https://zuo-ye.cc.cd",
@@ -75,10 +77,50 @@ export function parsePagination(url: URL): { limit: number; offset: number } {
   const rawLimit = Number.parseInt(url.searchParams.get("limit") ?? "", 10);
   const rawOffset = Number.parseInt(url.searchParams.get("offset") ?? "", 10);
 
-  const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, MAX_PAGE_LIMIT) : DEFAULT_PAGE_LIMIT;
-  const offset = Number.isFinite(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
+  const limit = Number.isSafeInteger(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, MAX_PAGE_LIMIT) : DEFAULT_PAGE_LIMIT;
+  const offset = Number.isSafeInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0;
 
   return { limit, offset };
+}
+
+export function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+
+export function validateBatchDeleteIds(
+  raw: unknown,
+): { ok: true; ids: number[] } | { ok: false; error: string } {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, error: "请求数据格式不正确。" };
+  }
+  const idsRaw = (raw as Record<string, unknown>).ids;
+  if (!Array.isArray(idsRaw) || idsRaw.length === 0) {
+    return { ok: false, error: "请至少选择一条要删除的留言。" };
+  }
+  if (idsRaw.length > MAX_BATCH_DELETE_IDS) {
+    return { ok: false, error: `单次最多只能删除 ${MAX_BATCH_DELETE_IDS} 条留言。` };
+  }
+  const seen = new Set<number>();
+  const ids: number[] = [];
+  for (const item of idsRaw) {
+    if (typeof item !== "number" || !Number.isSafeInteger(item) || item <= 0) {
+      return { ok: false, error: "包含无效的留言编号。" };
+    }
+    if (!seen.has(item)) {
+      seen.add(item);
+      ids.push(item);
+    }
+  }
+  return { ok: true, ids };
+}
+
+export function parseAdminSearch(url: URL): { q: string; topic: string; limit: number; offset: number } {
+  const { limit, offset } = parsePagination(url);
+  const rawQ = (url.searchParams.get("q") ?? "").trim();
+  const q = [...rawQ].slice(0, MAX_SEARCH_LEN).join("");
+  const rawTopic = (url.searchParams.get("topic") ?? "").trim();
+  const topic = [...rawTopic].slice(0, MAX_NAME_LEN).join("");
+  return { q, topic, limit, offset };
 }
 
 export function parseMessageId(raw: string): number | null {

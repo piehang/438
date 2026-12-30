@@ -5,12 +5,17 @@ import {
   MAX_BODY_BYTES,
   MAX_NAME_LEN,
   MAX_TEXT_LEN,
+  MAX_BATCH_DELETE_IDS,
+  MAX_SEARCH_LEN,
   resolveAllowedOrigin,
   validateMessageInput,
   parsePagination,
   parseMessageId,
   isValidVisitorId,
   readBoundedJson,
+  escapeLikePattern,
+  validateBatchDeleteIds,
+  parseAdminSearch,
 } from "../src/validation.ts";
 
 describe("resolveAllowedOrigin", () => {
@@ -196,5 +201,53 @@ describe("readBoundedJson", () => {
     const res = await readBoundedJson(req, MAX_BODY_BYTES);
     assert.equal(res.ok, false);
     if (!res.ok) assert.equal(res.status, 413);
+  });
+});
+
+describe("escapeLikePattern", () => {
+  it("escapes SQL LIKE wildcards and backslash literally", () => {
+    assert.equal(escapeLikePattern("100%_test\\ok"), "100\\%\\_test\\\\ok");
+    assert.equal(escapeLikePattern("苏绣"), "苏绣");
+  });
+});
+
+describe("validateBatchDeleteIds", () => {
+  it("accepts and deduplicates 1 to MAX_BATCH_DELETE_IDS positive safe integers", () => {
+    assert.deepEqual(validateBatchDeleteIds({ ids: [3, 1, 3, 2] }), { ok: true, ids: [3, 1, 2] });
+    const full = Array.from({ length: MAX_BATCH_DELETE_IDS }, (_, i) => i + 1);
+    const fullRes = validateBatchDeleteIds({ ids: full });
+    assert.equal(fullRes.ok, true);
+    if (fullRes.ok) assert.equal(fullRes.ids.length, MAX_BATCH_DELETE_IDS);
+  });
+
+  it("rejects empty, non-array, non-integer, negative, zero, and oversized arrays", () => {
+    assert.equal(validateBatchDeleteIds(null).ok, false);
+    assert.equal(validateBatchDeleteIds({}).ok, false);
+    assert.equal(validateBatchDeleteIds({ ids: [] }).ok, false);
+    assert.equal(validateBatchDeleteIds({ ids: [0] }).ok, false);
+    assert.equal(validateBatchDeleteIds({ ids: [-1] }).ok, false);
+    assert.equal(validateBatchDeleteIds({ ids: [1.5] }).ok, false);
+    assert.equal(validateBatchDeleteIds({ ids: ["1"] }).ok, false);
+    assert.equal(
+      validateBatchDeleteIds({ ids: Array.from({ length: MAX_BATCH_DELETE_IDS + 1 }, (_, i) => i + 1) }).ok,
+      false,
+    );
+  });
+});
+
+describe("parseAdminSearch", () => {
+  it("parses trimmed query, topic, pagination, and rejects unsafe offsets", () => {
+    assert.deepEqual(
+      parseAdminSearch(new URL("https://x.test/api/admin/messages?q=%20苏绣%20&topic=%20传统工艺%20&limit=30&offset=10")),
+      { q: "苏绣", topic: "传统工艺", limit: 30, offset: 10 },
+    );
+    assert.deepEqual(
+      parseAdminSearch(new URL(`https://x.test/api/admin/messages?q=${"a".repeat(MAX_SEARCH_LEN + 20)}&offset=99999999999999999999`)),
+      { q: "a".repeat(MAX_SEARCH_LEN), topic: "", limit: 20, offset: 0 },
+    );
+    assert.deepEqual(
+      parseAdminSearch(new URL("https://x.test/api/admin/messages")),
+      { q: "", topic: "", limit: 20, offset: 0 },
+    );
   });
 });

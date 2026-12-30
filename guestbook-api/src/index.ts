@@ -1,19 +1,27 @@
+import { ADMIN_CSS, ADMIN_HTML, ADMIN_JS } from "./admin-assets.ts";
 import { hmacSha256Hex, verifySecretConstantTime } from "./crypto.ts";
 import {
   MAX_BODY_BYTES,
+  escapeLikePattern,
   isValidVisitorId,
+  parseAdminSearch,
   parseMessageId,
   parsePagination,
   readBoundedJson,
   resolveAllowedOrigin,
+  validateBatchDeleteIds,
   validateMessageInput,
 } from "./validation.ts";
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_POSTS = 5;
 const RATE_LIMIT_MAX_LIKES = 30;
+const RATE_LIMIT_MAX_ADMIN_FAILS = 15;
 const DUPLICATE_WINDOW_MS = 60 * 1000;
 const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
+
+const ADMIN_CSP =
+  "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 interface MessageRow {
   id: number;
@@ -139,10 +147,25 @@ async function handleListMessages(
   );
 }
 
+function adminAssetResponse(body: string, contentType: string): Response {
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": contentType,
+      "Content-Security-Policy": ADMIN_CSP,
+      "X-Robots-Tag": "noindex, nofollow",
+      "X-Frame-Options": "DENY",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
 async function consumeRateLimit(
   env: Env,
   ipHash: string,
-  action: "post" | "like",
+  action: "post" | "like" | "admin_fail",
   maxCount: number,
   nowMs: number,
   nowIso: string,
@@ -304,31 +327,173 @@ async function handleLikeMessage(
   );
 }
 
+async function authenticateAdmin(
+  request: Request,
+  env: Env,
+  allowedOrigin: string | null,
+): Promise<{ ok: true } | { ok: false; response: Response }> {
+  const { hashSecret, adminToken } = getRuntimeSecrets(env);
+  if (!adminToken || !adminToken.trim()) {
+    return { ok: false, response: jsonResponse({ error: "管理员删除口令尚未配置。" }, 503, allowedOrigin) };
+  }
+  if (!hashSecret || !hashSecret.trim()) {
+    console.error(JSON.stringify({ message: "missing HASH_SECRET secret" }));
+    return { ok: false, response: jsonResponse({ error: "服务端配置尚未完成。" }, 500, allowedOrigin) };
+  }
+
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const windowBucket = Math.floor(nowMs / RATE_LIMIT_WINDOW_MS);
+  const failKey = `admin_fail:${windowBucket}`;
+  const ipHash = await hmacSha256Hex(hashSecret, `ip:${getClientIp(request)}`);
+
+  // Atomically reserve a failure slot BEFORE testing the secret so concurrent bursts
+  // cannot bypass the cap; release it immediately on valid authentication.
+  const reservation = await consumeRateLimit(env, ipHash, "admin_fail", RATE_LIMIT_MAX_ADMIN_FAILS, nowMs, nowIso);
+  if (!reservation.allowed) {
+    return {
+      ok: false,
+      response: jsonResponse(
+        { error: "口令错误次数过多，请稍后再试。" },
+        429,
+        allowedOrigin,
+        { "Retry-After": String(reservation.retryAfterSec) },
+      ),
+    };
+  }
+
+  const authHeader = request.headers.get("Authorization") ?? "";
+  const provided = authHeader.startsWith("Bearer ") ? authHeader.slice("Bearer ".length).trim() : "";
+  const isValid = provided.length > 0 && (await verifySecretConstantTime(provided, adminToken));
+
+  if (!isValid) {
+    return { ok: false, response: jsonResponse({ error: "未授权。" }, 401, allowedOrigin) };
+  }
+
+  await env.DB.prepare(
+    "UPDATE rate_limits SET count = MAX(0, count - 1), updated_at = ? WHERE ip_hash = ? AND window_key = ?",
+  )
+    .bind(nowIso, ipHash, failKey)
+    .run();
+
+  return { ok: true };
+}
+
+async function handleAdminStats(env: Env, allowedOrigin: string | null): Promise<Response> {
+  const [summaryRes, topicsRes] = await env.DB.batch([
+    env.DB.prepare(
+      "SELECT COUNT(*) AS totalMessages, COALESCE(SUM(likes), 0) AS totalLikes FROM messages",
+    ),
+    env.DB.prepare(
+      `SELECT topic, COUNT(*) AS count
+       FROM messages
+       GROUP BY topic
+       ORDER BY count DESC, topic ASC`,
+    ),
+  ]);
+
+  const summary = (summaryRes.results[0] as { totalMessages?: number; totalLikes?: number } | undefined) ?? {};
+  const topics = (topicsRes.results as Array<{ topic: string; count: number }>).map((row) => ({
+    topic: row.topic,
+    count: row.count,
+  }));
+
+  return jsonResponse(
+    {
+      totalMessages: typeof summary.totalMessages === "number" ? summary.totalMessages : 0,
+      totalLikes: typeof summary.totalLikes === "number" ? summary.totalLikes : 0,
+      topics,
+    },
+    200,
+    allowedOrigin,
+  );
+}
+
+async function handleAdminListMessages(
+  env: Env,
+  url: URL,
+  allowedOrigin: string | null,
+): Promise<Response> {
+  const { q, topic, limit, offset } = parseAdminSearch(url);
+  const conditions: string[] = [];
+  const params: Array<string | number> = [];
+
+  if (topic) {
+    conditions.push("topic = ?");
+    params.push(topic);
+  }
+  if (q) {
+    const escaped = `%${escapeLikePattern(q)}%`;
+    conditions.push("(name LIKE ? ESCAPE '\\' OR content LIKE ? ESCAPE '\\')");
+    params.push(escaped, escaped);
+  }
+
+  const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const [countRes, listRes] = await env.DB.batch([
+    env.DB.prepare(`SELECT COUNT(*) AS total FROM messages ${whereClause}`).bind(...params),
+    env.DB.prepare(
+      `SELECT id, name, topic, content, likes, created_at
+       FROM messages
+       ${whereClause}
+       ORDER BY created_at DESC, id DESC
+       LIMIT ? OFFSET ?`,
+    ).bind(...params, limit, offset),
+  ]);
+
+  const countRow = (countRes.results[0] as { total?: number } | undefined) ?? {};
+  const total = typeof countRow.total === "number" ? countRow.total : 0;
+  const rows = listRes.results as unknown as MessageRow[];
+
+  return jsonResponse(
+    {
+      items: rows.map((row) => toMessageDTO(row, false)),
+      total,
+      limit,
+      offset,
+    },
+    200,
+    allowedOrigin,
+  );
+}
+
+async function handleBatchDeleteMessages(
+  request: Request,
+  env: Env,
+  allowedOrigin: string | null,
+): Promise<Response> {
+  const bodyResult = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (!bodyResult.ok) {
+    return jsonResponse({ error: bodyResult.error }, bodyResult.status, allowedOrigin);
+  }
+
+  const validated = validateBatchDeleteIds(bodyResult.data);
+  if (!validated.ok) {
+    return jsonResponse({ error: validated.error }, 400, allowedOrigin);
+  }
+
+  const { ids } = validated;
+  const placeholders = ids.map(() => "?").join(", ");
+  const result = await env.DB.prepare(`DELETE FROM messages WHERE id IN (${placeholders}) RETURNING id`)
+    .bind(...ids)
+    .all<{ id: number }>();
+  const deletedCount = result.results.length;
+
+  console.log(JSON.stringify({ message: "guestbook messages batch deleted", requested: ids.length, deletedCount }));
+  return jsonResponse({ deletedCount }, 200, allowedOrigin);
+}
+
 async function handleDeleteMessage(
   request: Request,
   env: Env,
   rawId: string,
   allowedOrigin: string | null,
-  adminToken: string | undefined,
 ): Promise<Response> {
-  if (!adminToken || !adminToken.trim()) {
-    return jsonResponse({ error: "管理员删除口令尚未配置。" }, 503, allowedOrigin);
-  }
+  const auth = await authenticateAdmin(request, env, allowedOrigin);
+  if (!auth.ok) return auth.response;
 
   const id = parseMessageId(rawId);
   if (id === null) {
     return jsonResponse({ error: "无效的留言编号。" }, 400, allowedOrigin);
-  }
-
-  const authHeader = request.headers.get("Authorization") ?? "";
-  if (!authHeader.startsWith("Bearer ")) {
-    return jsonResponse({ error: "未授权。" }, 401, allowedOrigin);
-  }
-
-  const provided = authHeader.slice("Bearer ".length).trim();
-  const isValid = provided.length > 0 && (await verifySecretConstantTime(provided, adminToken));
-  if (!isValid) {
-    return jsonResponse({ error: "未授权。" }, 401, allowedOrigin);
   }
 
   const deleted = await env.DB.prepare("DELETE FROM messages WHERE id = ?").bind(id).run();
@@ -353,14 +518,41 @@ export default {
     }
 
     try {
+      if (request.method === "GET" && (url.pathname === "/admin" || url.pathname === "/admin/")) {
+        return adminAssetResponse(ADMIN_HTML, "text/html; charset=utf-8");
+      }
+      if (request.method === "GET" && url.pathname === "/admin/style.css") {
+        return adminAssetResponse(ADMIN_CSS, "text/css; charset=utf-8");
+      }
+      if (request.method === "GET" && url.pathname === "/admin/app.js") {
+        return adminAssetResponse(ADMIN_JS, "application/javascript; charset=utf-8");
+      }
+
       if (request.method === "GET" && url.pathname === "/api/health") {
         return jsonResponse({ ok: true }, 200, allowedOrigin);
       }
 
+      if (request.method === "GET" && url.pathname === "/api/admin/stats") {
+        const auth = await authenticateAdmin(request, env, null);
+        if (!auth.ok) return auth.response;
+        return await handleAdminStats(env, null);
+      }
+
+      if (request.method === "GET" && url.pathname === "/api/admin/messages") {
+        const auth = await authenticateAdmin(request, env, null);
+        if (!auth.ok) return auth.response;
+        return await handleAdminListMessages(env, url, null);
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/admin/messages/batch-delete") {
+        const auth = await authenticateAdmin(request, env, null);
+        if (!auth.ok) return auth.response;
+        return await handleBatchDeleteMessages(request, env, null);
+      }
+
       const itemMatch = url.pathname.match(/^\/api\/messages\/([^/]+)$/);
       if (itemMatch && request.method === "DELETE") {
-        const { adminToken } = getRuntimeSecrets(env);
-        return await handleDeleteMessage(request, env, itemMatch[1], allowedOrigin, adminToken);
+        return await handleDeleteMessage(request, env, itemMatch[1], allowedOrigin);
       }
 
       const { hashSecret } = getRuntimeSecrets(env);
