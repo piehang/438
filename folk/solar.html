@@ -1,32 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="no-js">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="二十四节气交互专题：按春夏秋冬四季切换查阅二十四节气公历时间、物候习俗与二十四节气歌。">
-  <meta name="theme-color" content="#F5EFE4">
   <title>二十四节气 - 拾遗录 · 中华非遗馆</title>
   <link rel="icon" type="image/png" href="../images/logo.png">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-depth="1">
-  <a class="skip-link" href="#main">跳到主要内容</a>
-  <div class="readbar" aria-hidden="true"></div>
-
-  <div class="topbar">
-    <div class="container">
-      <span><strong>拾遗录</strong>　中华优秀传统文化数字展馆</span>
-      <span class="topbar-meta">面向高校青年 · 五大频道 · 十六座展厅</span>
-    </div>
-  </div>
-
   <header class="siteheader">
     <div class="container headerinner">
       <a class="brand" href="../index.html" title="返回拾遗录首页">
         <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志" width="44" height="44" decoding="async">
-        <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆 · SHIYILU MUSEUM</span></span>
+        <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆</span></span>
       </a>
-      <nav class="mainnav" id="mainnav" aria-label="主导航">
+      <nav class="mainnav" aria-label="主导航">
         <ul>
           <li><a href="../index.html">首页</a></li>
           <li>
@@ -71,38 +60,25 @@
           </li>
         </ul>
       </nav>
-      <div class="headeractions">
-        <div class="searchbox">
-          <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
-          <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
-        </div>
-        <button type="button" class="navtoggle" aria-expanded="false" aria-controls="mainnav" aria-label="展开导航菜单"><span></span><span></span></button>
+      <div class="searchbox">
+        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
+        <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
       </div>
     </div>
   </header>
 
-  <main id="main">
-    <section class="pagehero" data-glyph="节">
+  <main>
+    <section class="pagehero">
       <div class="container">
-        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a><span class="sep">/</span><a href="index.html">民俗节庆</a><span class="sep">/</span><span>二十四节气</span></nav>
-        <span class="eyebrow">Folk · 专题厅 壹</span>
+        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a> / <a href="index.html">民俗节庆</a> / 二十四节气</nav>
         <h1>二十四节气 · 春生夏长秋收冬藏</h1>
         <p>2016年列入联合国教科文组织人类非物质文化遗产代表作名录，点击下方按钮切换四季节气图谱。</p>
-        <div class="pagehero-meta">
-          <span>人类非遗代表作</span>
-          <span>四季交互图谱</span>
-          <span>二十四节气歌</span>
-        </div>
       </div>
     </section>
 
     <div class="container articlelayout">
-      <article class="articlemain reveal">
-        <img class="articlecover" src="../images/folk1.jpg" alt="江南园林中的亭台水榭" width="800" height="480" decoding="async">
-        <p class="articlecaption">园林四时 · 春水初生，夏木阴阴，秋池澄澈，冬雪覆檐——中国人把时间过成了风景。</p>
-
-        <p class="lead">节气，是农耕文明写给天地的二十四封短笺：立春是起笔，大寒是落款，字里行间，藏着草木枯荣与人间烟火的节律。</p>
-
+      <article class="articlemain">
+        <img class="articlecover" src="../images/folk1.jpg" alt="二十四节气" width="800" height="480" decoding="async">
         <h2>一、交互式四季节气速览</h2>
         <div class="tabbar" role="tablist" aria-label="四季节气切换">
           <button id="tab-spring" type="button" class="tabbtn active" role="tab" aria-selected="true" aria-controls="spring" tabindex="0" data-tab="spring">春季六节气</button>
@@ -110,7 +86,6 @@
           <button id="tab-autumn" type="button" class="tabbtn" role="tab" aria-selected="false" aria-controls="autumn" tabindex="-1" data-tab="autumn">秋季六节气</button>
           <button id="tab-winter" type="button" class="tabbtn" role="tab" aria-selected="false" aria-controls="winter" tabindex="-1" data-tab="winter">冬季六节气</button>
         </div>
-
         <div id="spring" class="tabpanel active" role="tabpanel" aria-labelledby="tab-spring">
           <div class="tablewrap">
             <table class="datatable">
@@ -128,7 +103,6 @@
             </table>
           </div>
         </div>
-
         <div id="summer" class="tabpanel" role="tabpanel" aria-labelledby="tab-summer">
           <div class="tablewrap">
             <table class="datatable">
@@ -146,7 +120,6 @@
             </table>
           </div>
         </div>
-
         <div id="autumn" class="tabpanel" role="tabpanel" aria-labelledby="tab-autumn">
           <div class="tablewrap">
             <table class="datatable">
@@ -164,7 +137,6 @@
             </table>
           </div>
         </div>
-
         <div id="winter" class="tabpanel" role="tabpanel" aria-labelledby="tab-winter">
           <div class="tablewrap">
             <table class="datatable">
@@ -182,40 +154,23 @@
             </table>
           </div>
         </div>
-
         <h2>二、二十四节气歌</h2>
-        <div class="verse">
-          <span>春雨惊春清谷天，</span><br>
-          <span>夏满芒夏暑相连。</span><br>
-          <span>秋处露秋寒霜降，</span><br>
-          <span>冬雪雪冬小大寒。</span>
-        </div>
-        <p>寥寥二十八字，浓缩了华夏先民数千年仰观天文、俯察地理的生态智慧。</p>
-
-        <p class="article-end">拾遗录 · 民俗节庆</p>
+        <p>春雨惊春清谷天，夏满芒夏暑相连。秋处露秋寒霜降，冬雪雪冬小大寒。寥寥二十八字，浓缩了华夏先民数千年仰观天文、俯察地理的生态智慧。</p>
       </article>
-
       <aside class="sidebar">
-        <div class="sidebox reveal">
+        <div class="sidebox">
           <h3>本频道导航</h3>
           <ul class="sidelist">
             <li><a href="index.html">民俗节庆总览</a></li>
-            <li class="is-current">二十四节气（当前页）</li>
+            <li><strong>二十四节气（当前页）</strong></li>
             <li><a href="dragon.html">端午与春节民俗</a></li>
           </ul>
         </div>
-        <div class="sidebox reveal" data-delay="1">
+        <div class="sidebox">
           <h3>文化延伸</h3>
           <p class="sideboxdesc">2022年北京冬奥会开幕式以“二十四节气”倒计时惊艳世界，向全球展现了中国式浪漫。</p>
         </div>
       </aside>
-    </div>
-
-    <div class="container">
-      <nav class="pager" aria-label="上下篇导航">
-        <a href="index.html"><span>&larr; 返回频道</span><strong>民俗节庆总览</strong></a>
-        <a class="next" href="dragon.html"><span>下一篇 &rarr;</span><strong>端午与春节民俗</strong></a>
-      </nav>
     </div>
   </main>
 
@@ -238,13 +193,12 @@
         </div>
         <div class="contactinfo">
           <h4>联系方式</h4>
-          <p><strong>学号</strong>202604050438</p>
-          <p><strong>地址</strong>广东省清远市清城区环城东路38号</p>
+          <p>所属学号：202604050438</p>
+          <p>联系地址：广东省清远市清城区环城东路38号</p>
         </div>
       </div>
       <div class="copyright">
-        <span>Copyright &copy; 2026 拾遗录 · 中华非遗馆 版权所有</span>
-        <span>学号：202604050438 · 地址：广东省清远市清城区环城东路38号</span>
+        Copyright &copy; 2026 拾遗录 · 中华非遗馆 版权所有 | 学号：202604050438 | 地址：广东省清远市清城区环城东路38号
       </div>
     </div>
   </footer>

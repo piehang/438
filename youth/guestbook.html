@@ -1,31 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="no-js">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="互动留言与投稿：推荐家乡非遗项目、分享观展心得并与其他访客点赞交流。">
-  <meta name="theme-color" content="#F5EFE4">
   <title>互动留言与投稿 - 拾遗录 · 中华非遗馆</title>
   <link rel="icon" type="image/png" href="../images/logo.png">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body data-depth="1">
-  <a class="skip-link" href="#main">跳到主要内容</a>
-
-  <div class="topbar">
-    <div class="container">
-      <span><strong>拾遗录</strong>　中华优秀传统文化数字展馆</span>
-      <span class="topbar-meta">面向高校青年 · 五大频道 · 十六座展厅</span>
-    </div>
-  </div>
-
   <header class="siteheader">
     <div class="container headerinner">
       <a class="brand" href="../index.html" title="返回拾遗录首页">
         <img src="../images/logo.png" alt="拾遗录中华非遗馆印章标志" width="44" height="44" decoding="async">
-        <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆 · SHIYILU MUSEUM</span></span>
+        <span class="brandtext"><span class="brandtitle">拾遗录</span><span class="brandsub">中华非遗馆</span></span>
       </a>
-      <nav class="mainnav" id="mainnav" aria-label="主导航">
+      <nav class="mainnav" aria-label="主导航">
         <ul>
           <li><a href="../index.html">首页</a></li>
           <li>
@@ -70,88 +60,67 @@
           </li>
         </ul>
       </nav>
-      <div class="headeractions">
-        <div class="searchbox">
-          <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
-          <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
-        </div>
-        <button type="button" class="navtoggle" aria-expanded="false" aria-controls="mainnav" aria-label="展开导航菜单"><span></span><span></span></button>
+      <div class="searchbox">
+        <input id="sitesearch" type="search" placeholder="站内搜索非遗词条..." aria-label="站内搜索" aria-controls="searchresults" aria-expanded="false" autocomplete="off">
+        <div id="searchresults" class="searchresults" role="region" aria-label="站内搜索结果"></div>
       </div>
     </div>
   </header>
 
-  <main id="main">
-    <section class="pagehero" data-glyph="笺">
+  <main>
+    <section class="pagehero">
       <div class="container">
-        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a><span class="sep">/</span><a href="index.html">青春传承</a><span class="sep">/</span><span>互动留言与投稿</span></nav>
-        <span class="eyebrow">Youth · 双向交流</span>
+        <nav class="breadcrumb" aria-label="面包屑导航"><a href="../index.html">首页</a> / <a href="index.html">青春传承</a> / 互动留言与投稿</nav>
         <h1>双向交流 · 在线留言与校园投稿</h1>
         <p>欢迎分享你家乡的非遗故事、游览心得或网站建议，留言将实时保存并展示。</p>
-        <div class="pagehero-meta">
-          <span>在线留言</span>
-          <span>点赞互动</span>
-          <span>本地保存</span>
-        </div>
       </div>
     </section>
 
     <div class="container articlelayout">
-      <article class="articlemain reveal">
+      <article class="articlemain">
         <h2>一、发表留言 / 推荐家乡非遗</h2>
         <form id="msgform" class="msgform">
-          <div class="formrow">
-            <div class="formgroup">
-              <label for="mname">你的昵称与院系</label>
-              <input id="mname" type="text" maxlength="40" placeholder="例如：张同学 · 计算机学院" required autocomplete="nickname">
-            </div>
-            <div class="formgroup">
-              <label for="mtopic">交流主题</label>
-              <select id="mtopic">
-                <option value="家乡非遗推荐">家乡非遗推荐</option>
-                <option value="传统工艺交流">传统工艺交流</option>
-                <option value="戏曲民俗心得">戏曲民俗心得</option>
-                <option value="网站优化建议">网站优化建议</option>
-              </select>
-            </div>
+          <div class="formgroup">
+            <label for="mname">你的昵称与院系</label>
+            <input id="mname" type="text" maxlength="40" placeholder="例如：张同学 · 计算机学院" required>
           </div>
           <div class="formgroup">
-            <label for="mtext">留言内容 <span class="count" id="mtextcount">0 / 500</span></label>
+            <label for="mtopic">交流主题</label>
+            <select id="mtopic">
+              <option value="家乡非遗推荐">家乡非遗推荐</option>
+              <option value="传统工艺交流">传统工艺交流</option>
+              <option value="戏曲民俗心得">戏曲民俗心得</option>
+              <option value="网站优化建议">网站优化建议</option>
+            </select>
+          </div>
+          <div class="formgroup">
+            <label for="mtext">留言内容</label>
             <textarea id="mtext" rows="4" maxlength="500" placeholder="写下你想分享的非遗故事或对网站的建议..." required></textarea>
           </div>
-          <button type="submit" class="btn">提交留言 <span class="arrow" aria-hidden="true">&rarr;</span></button>
+          <button type="submit" class="btn">提交留言</button>
           <p id="msgtip" class="msgtip" role="status" aria-live="polite"></p>
         </form>
 
         <h2>二、访客精选留言墙</h2>
         <div id="msglist"></div>
-
-        <p class="article-end">拾遗录 · 青春传承</p>
       </article>
-
       <aside class="sidebar">
-        <div class="sidebox reveal">
+        <div class="sidebox">
           <h3>本频道导航</h3>
           <ul class="sidelist">
             <li><a href="index.html">非遗进校园</a></li>
             <li><a href="quiz.html">非遗知识闯关</a></li>
-            <li class="is-current">互动留言与投稿（当前页）</li>
+            <li><strong>互动留言与投稿（当前页）</strong></li>
           </ul>
         </div>
-        <div class="sidebox reveal" data-delay="1">
+        <div class="sidebox">
           <h3>联系信息</h3>
-          <ul class="sidelist facts">
-            <li><strong>学号</strong>202604050438</li>
-            <li><strong>地址</strong>广东省清远市清城区环城东路38号</li>
+          <ul class="sidelist">
+            <li><strong>学号</strong>：202604050438</li>
+            <li><strong>地址</strong>：广东省清远市清城区环城东路38号</li>
           </ul>
         </div>
       </aside>
-    </div>
-
-    <div class="container">
-      <nav class="pager" aria-label="上下篇导航">
-        <a href="quiz.html"><span>&larr; 上一篇</span><strong>非遗知识闯关</strong></a>
-        <a class="next" href="../index.html"><span>回到卷首 &rarr;</span><strong>拾遗录 · 首页</strong></a>
-      </nav>
     </div>
   </main>
 
@@ -174,13 +143,12 @@
         </div>
         <div class="contactinfo">
           <h4>联系方式</h4>
-          <p><strong>学号</strong>202604050438</p>
-          <p><strong>地址</strong>广东省清远市清城区环城东路38号</p>
+          <p>所属学号：202604050438</p>
+          <p>联系地址：广东省清远市清城区环城东路38号</p>
         </div>
       </div>
       <div class="copyright">
-        <span>Copyright &copy; 2026 拾遗录 · 中华非遗馆 版权所有</span>
-        <span>学号：202604050438 · 地址：广东省清远市清城区环城东路38号</span>
+        Copyright &copy; 2026 拾遗录 · 中华非遗馆 版权所有 | 学号：202604050438 | 地址：广东省清远市清城区环城东路38号
       </div>
     </div>
   </footer>

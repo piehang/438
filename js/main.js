@@ -1,15 +1,12 @@
-/* 拾遗录 · 中华非遗馆 —— 新版交互脚本 */
+/* 拾遗录 · 中华非遗馆 交互脚本 */
 (function () {
   "use strict";
-
-  document.documentElement.classList.remove("no-js");
 
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const isSubPage = document.body.getAttribute("data-depth") === "1";
-  // 站点根目录（新版/）的相对前缀：子页面回退一级
-  const sitePrefix = isSubPage ? "../" : "";
+  const pathPrefix = isSubPage ? "../" : "";
 
   const SITE_PAGES = [
     { title: "首页 · 拾遗录中华非遗馆", url: "index.html", kw: "首页 非遗 展馆 五声音阶 古琴 推荐" },
@@ -30,64 +27,7 @@
     { title: "双向交流 · 在线留言与投稿", url: "youth/guestbook.html", kw: "留言板 反馈 投稿 联系方式" }
   ];
 
-  // 1. 移动端导航
-  function initMobileNav() {
-    const toggle = document.querySelector(".navtoggle");
-    const nav = document.getElementById("mainnav") || document.querySelector(".mainnav");
-    if (!toggle || !nav) return;
-
-    function setOpen(open) {
-      nav.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      toggle.setAttribute("aria-label", open ? "收起导航菜单" : "展开导航菜单");
-    }
-
-    toggle.addEventListener("click", function () {
-      setOpen(!nav.classList.contains("open"));
-    });
-
-    document.addEventListener("click", function (e) {
-      if (!nav.classList.contains("open")) return;
-      if (!nav.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("open")) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-
-    window.addEventListener("resize", function () {
-      if (window.innerWidth > 960 && nav.classList.contains("open")) setOpen(false);
-    });
-  }
-
-  // 2. 顶栏滚动状态
-  function initHeaderScroll() {
-    const header = document.querySelector(".siteheader");
-    if (!header) return;
-    let ticking = false;
-
-    function update() {
-      header.classList.toggle("is-scrolled", window.scrollY > 10);
-      ticking = false;
-    }
-
-    window.addEventListener(
-      "scroll",
-      function () {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(update);
-        }
-      },
-      { passive: true }
-    );
-    update();
-  }
-
-  // 3. 站内搜索
+  // 1. 站内搜索
   function initSiteSearch() {
     const searchInput = document.getElementById("sitesearch");
     const searchBox = document.getElementById("searchresults");
@@ -123,7 +63,7 @@
       } else {
         hits.slice(0, 6).forEach(function (hit) {
           const link = document.createElement("a");
-          link.href = sitePrefix + hit.url;
+          link.href = pathPrefix + hit.url;
           link.textContent = hit.title;
           fragment.appendChild(link);
         });
@@ -141,34 +81,12 @@
     searchInput.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         closeResults();
-        searchInput.blur();
       } else if (e.key === "Enter" && searchBox.classList.contains("open")) {
         const firstLink = searchBox.querySelector("a");
         if (firstLink) {
           e.preventDefault();
           window.location.href = firstLink.href;
         }
-      } else if (e.key === "ArrowDown" && searchBox.classList.contains("open")) {
-        const firstLink = searchBox.querySelector("a");
-        if (firstLink) {
-          e.preventDefault();
-          firstLink.focus();
-        }
-      }
-    });
-    searchBox.addEventListener("keydown", function (e) {
-      const links = Array.from(searchBox.querySelectorAll("a"));
-      const idx = links.indexOf(document.activeElement);
-      if (e.key === "ArrowDown" && idx > -1 && idx < links.length - 1) {
-        e.preventDefault();
-        links[idx + 1].focus();
-      } else if (e.key === "ArrowUp" && idx > -1) {
-        e.preventDefault();
-        if (idx === 0) searchInput.focus();
-        else links[idx - 1].focus();
-      } else if (e.key === "Escape") {
-        closeResults();
-        searchInput.focus();
       }
     });
     document.addEventListener("click", function (e) {
@@ -178,7 +96,7 @@
     });
   }
 
-  // 4. 首页轮播（淡入淡出 + 自动播放 + 悬停/聚焦暂停 + 键盘左右键）
+  // 2. 首页轮播图（支持重置计时、悬停/聚焦暂停与键盘左右键）
   function initCarousel() {
     const carousel = document.querySelector(".carousel");
     if (!carousel) return;
@@ -187,7 +105,6 @@
     const dots = Array.from(carousel.querySelectorAll(".dot"));
     if (slides.length === 0) return;
 
-    const INTERVAL = 5000;
     let currentIndex = 0;
     let timerId = null;
 
@@ -217,7 +134,7 @@
       stopAutoPlay();
       timerId = setInterval(function () {
         showSlide(currentIndex + 1);
-      }, INTERVAL);
+      }, 5000);
     }
 
     function goTo(index) {
@@ -227,20 +144,10 @@
 
     const prevBtn = document.getElementById("prevslide");
     const nextBtn = document.getElementById("nextslide");
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        goTo(currentIndex - 1);
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        goTo(currentIndex + 1);
-      });
-    }
+    if (prevBtn) prevBtn.addEventListener("click", function () { goTo(currentIndex - 1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { goTo(currentIndex + 1); });
     dots.forEach(function (dot, idx) {
-      dot.addEventListener("click", function () {
-        goTo(idx);
-      });
+      dot.addEventListener("click", function () { goTo(idx); });
     });
 
     carousel.addEventListener("mouseenter", stopAutoPlay);
@@ -261,7 +168,7 @@
     startAutoPlay();
   }
 
-  // 5. 选项卡切换（二十四节气四季切换，支持 ARIA 与方向键）
+  // 3. 选项卡切换（二十四节气四季切换，支持 ARIA 与方向键）
   function initTabs() {
     const tabBars = document.querySelectorAll(".tabbar");
     tabBars.forEach(function (tabBar) {
@@ -302,7 +209,7 @@
     });
   }
 
-  // 6. 非遗知识闯关答题
+  // 4. 非遗知识闯关答题（漏题提醒 + 逐题正误反馈 + 重置重测）
   function initQuiz() {
     const quizForm = document.getElementById("quizform");
     const resultBox = document.getElementById("quizresult");
@@ -324,7 +231,7 @@
         if (fb) fb.remove();
       });
       resultBox.classList.remove("show", "is-warn");
-      resultBox.replaceChildren();
+      resultBox.textContent = "";
     }
 
     quizForm.addEventListener("submit", function (e) {
@@ -338,7 +245,6 @@
       });
 
       if (missing.length > 0) {
-        clearQuizState();
         resultBox.classList.add("show", "is-warn");
         resultBox.textContent = "还有第 " + missing.join("、") + " 题未作答，请全部完成后再提交。";
         const firstMissing = quizForm.querySelector("input[name='q" + missing[0] + "']");
@@ -364,31 +270,23 @@
         }
       });
 
-      const rounded = Math.round(score);
-      const rank = rounded === 100 ? "校园非遗守护官" : rounded >= 60 ? "非遗好学徒" : "非遗初探者";
       const comment =
-        rounded === 100
+        score === 100
           ? "太棒了！你已荣获“校园非遗守护官”称号！"
-          : rounded >= 60
+          : score >= 60
             ? "表现优秀！对中华非遗有扎实了解，欢迎继续浏览其他频道。"
             : "继续加油！可以在传统工艺、戏曲曲艺与民俗节庆频道找到全部答案哦。";
 
-      const scoreEl = document.createElement("span");
-      scoreEl.className = "score";
-      scoreEl.textContent = String(rounded);
-      const rankEl = document.createElement("span");
-      rankEl.className = "rank";
-      rankEl.textContent = rank;
-      resultBox.append("本次测验得分：", scoreEl, " / 100 分", rankEl, " " + comment);
       resultBox.classList.add("show");
+      resultBox.textContent = "本次测验得分：" + score + " / 100 分。" + comment;
     });
 
     quizForm.addEventListener("reset", function () {
-      window.setTimeout(clearQuizState, 0);
+      clearQuizState();
     });
   }
 
-  // 7. 双向交流留言板（安全 DOM 渲染 + 本地日期 + localStorage 容错）
+  // 5. 双向交流留言板（安全 DOM 渲染 + 本地日期 + localStorage 容错）
   function initGuestbook() {
     const msgForm = document.getElementById("msgform");
     const msgList = document.getElementById("msglist");
@@ -471,18 +369,14 @@
       const fragment = document.createDocumentFragment();
 
       messages.forEach(function (msg, idx) {
-        const item = document.createElement("article");
+        const item = document.createElement("div");
         item.className = "msgitem";
 
         const meta = document.createElement("div");
         meta.className = "msgmeta";
 
         const author = document.createElement("strong");
-        author.textContent = msg.name;
-        const topic = document.createElement("span");
-        topic.className = "msgtopic";
-        topic.textContent = msg.topic;
-        author.appendChild(topic);
+        author.textContent = msg.name + " · [" + msg.topic + "]";
 
         const time = document.createElement("span");
         time.textContent = msg.time;
@@ -498,8 +392,7 @@
         likeBtn.type = "button";
         likeBtn.className = "likebtn";
         likeBtn.setAttribute("data-idx", String(idx));
-        likeBtn.setAttribute("aria-label", "为这条留言点赞");
-        likeBtn.textContent = "赞 (" + msg.likes + ")";
+        likeBtn.textContent = "点赞 (" + msg.likes + ")";
 
         item.appendChild(meta);
         item.appendChild(body);
@@ -519,31 +412,21 @@
         if (Number.isNaN(idx) || idx < 0 || idx >= messages.length) return;
         messages[idx].likes += 1;
         saveMsgs(messages);
-        btn.textContent = "赞 (" + messages[idx].likes + ")";
+        btn.textContent = "点赞 (" + messages[idx].likes + ")";
       });
     }
 
     if (msgForm) {
-      const nameInput = document.getElementById("mname");
-      const topicInput = document.getElementById("mtopic");
-      const textInput = document.getElementById("mtext");
-      const tip = document.getElementById("msgtip");
-      const count = document.getElementById("mtextcount");
-
-      if (textInput && count) {
-        textInput.addEventListener("input", function () {
-          count.textContent = textInput.value.length + " / 500";
-        });
-      }
-
       msgForm.addEventListener("submit", function (e) {
         e.preventDefault();
+        const nameInput = document.getElementById("mname");
+        const topicInput = document.getElementById("mtopic");
+        const textInput = document.getElementById("mtext");
+        const tip = document.getElementById("msgtip");
 
         const name = nameInput ? nameInput.value.trim() : "";
         const topic = topicInput ? topicInput.value : "互动交流";
         const text = textInput ? textInput.value.trim() : "";
-
-        if (tip) tip.classList.remove("is-ok");
 
         if (!name || !text) {
           if (tip) tip.textContent = "请完整填写昵称与留言内容后再提交。";
@@ -561,38 +444,25 @@
         });
         saveMsgs(messages);
         msgForm.reset();
-        if (count && textInput) count.textContent = textInput.value.length + " / 500";
         renderMsgs();
 
         if (tip) {
-          tip.classList.add("is-ok");
           tip.textContent = "提交成功！你的留言已实时展示在下方交流区。";
         }
       });
     }
   }
 
-  // 8. 返回顶部
+  // 6. 返回顶部按钮
   function initBackToTop() {
     const backBtn = document.getElementById("backtop");
     if (!backBtn) return;
-    let ticking = false;
 
     function updateVisibility() {
-      backBtn.classList.toggle("show", window.scrollY > 320);
-      ticking = false;
+      backBtn.classList.toggle("show", window.scrollY > 260);
     }
 
-    window.addEventListener(
-      "scroll",
-      function () {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(updateVisibility);
-        }
-      },
-      { passive: true }
-    );
+    window.addEventListener("scroll", updateVisibility, { passive: true });
     updateVisibility();
 
     backBtn.addEventListener("click", function () {
@@ -603,41 +473,10 @@
     });
   }
 
-  // 9. 顶部阅读进度条
-  function initReadBar() {
-    const bar = document.querySelector(".readbar");
-    if (!bar) return;
-    let ticking = false;
-
-    function update() {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
-      ticking = false;
-    }
-
-    window.addEventListener(
-      "scroll",
-      function () {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(update);
-        }
-      },
-      { passive: true }
-    );
-    window.addEventListener("resize", update, { passive: true });
-    update();
-  }
-
-  initMobileNav();
-  initHeaderScroll();
   initSiteSearch();
   initCarousel();
   initTabs();
   initQuiz();
   initGuestbook();
   initBackToTop();
-  initReadBar();
 })();
