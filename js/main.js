@@ -286,89 +286,192 @@
     });
   }
 
-  // 5. 双向交流留言板（安全 DOM 渲染 + 本地日期 + localStorage 容错）
+  // 5. 双向交流留言板（Cloudflare Workers + D1 实时共享留言墙）
   function initGuestbook() {
     const msgForm = document.getElementById("msgform");
     const msgList = document.getElementById("msglist");
     if (!msgForm && !msgList) return;
 
-    const STORAGE_KEY = "shiyiluguestbook";
-    const DEFAULT_MSGS = [
-      {
-        name: "林同学 · 中文系",
-        topic: "昆曲赏析",
-        text: "昆曲频道的音频和唱词赏析很有代入感，周末准备和社团同学一起排演《游园》选段！",
-        time: "2026-12-05",
-        likes: 12
-      },
-      {
-        name: "陈同学 · 设计学院",
-        topic: "传统工艺",
-        text: "苏绣的劈丝和双面绣介绍非常清晰，给我的毕业设计纹样提取带来了很多灵感。",
-        time: "2026-12-08",
-        likes: 9
-      }
-    ];
+    const API_BASE = "https://guestbook-api.zuo-ye.cc.cd";
+    const VISITOR_STORAGE_KEY = "shiyilu_visitor_id";
+    const VISITOR_ID_RE = /^[A-Za-z0-9_-]{8,128}$/;
+    const PAGE_SIZE = 20;
+    const REQUEST_TIMEOUT_MS = 12000;
 
-    function cloneDefaults() {
-      return DEFAULT_MSGS.map(function (item) {
-        return {
-          name: item.name,
-          topic: item.topic,
-          text: item.text,
-          time: item.time,
-          likes: item.likes
-        };
-      });
+    let memoryVisitorId = null;
+    let messages = [];
+    let total = 0;
+    let isLoading = false;
+    let isLoadingMore = false;
+    let isSubmitting = false;
+    let hasLoadedOnce = false;
+    let pendingDuringInitial = [];
+    let moreCreatedDelta = 0;
+    let loadError = "";
+    let loadMoreError = "";
+
+    const tipEl = document.getElementById("msgtip");
+    const submitBtn = msgForm ? msgForm.querySelector("button[type='submit']") : null;
+    const defaultSubmitText = submitBtn ? submitBtn.textContent : "提交留言";
+
+    function generateVisitorId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+        const bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, function (b) {
+          return b.toString(16).padStart(2, "0");
+        }).join("");
+      }
+      return "";
     }
 
-    function formatLocalDate(date) {
+    function getVisitorId() {
+      try {
+        const stored = localStorage.getItem(VISITOR_STORAGE_KEY);
+        if (stored && VISITOR_ID_RE.test(stored)) return stored;
+      } catch (err) {
+        // 本地存储不可用时退回会话内存态
+      }
+      if (memoryVisitorId && VISITOR_ID_RE.test(memoryVisitorId)) {
+        return memoryVisitorId;
+      }
+      const created = generateVisitorId();
+      if (!created) return "";
+      memoryVisitorId = created;
+      try {
+        localStorage.setItem(VISITOR_STORAGE_KEY, created);
+      } catch (err) {
+        // 忽略存储异常
+      }
+      return created;
+    }
+
+    function formatDisplayTime(raw) {
+      if (typeof raw !== "string" || !raw.trim()) return "";
+      const trimmed = raw.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+      const date = new Date(trimmed);
+      if (Number.isNaN(date.getTime())) return "";
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(date.getDate()).padStart(2, "0");
-      return y + "-" + m + "-" + d;
+      const hh = String(date.getHours()).padStart(2, "0");
+      const mm = String(date.getMinutes()).padStart(2, "0");
+      return y + "-" + m + "-" + d + " " + hh + ":" + mm;
     }
 
-    function loadMsgs() {
+    function setTip(text, tone) {
+      if (!tipEl) return;
+      tipEl.textContent = text || "";
+      tipEl.classList.remove("is-error", "is-success");
+      if (tone === "error") tipEl.classList.add("is-error");
+      else if (tone === "success") tipEl.classList.add("is-success");
+    }
+
+    async function requestJson(path, options) {
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timerId = controller
+        ? setTimeout(function () {
+            controller.abort();
+          }, REQUEST_TIMEOUT_MS)
+        : null;
+
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefaults();
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return cloneDefaults();
-        const normalized = parsed
-          .filter(function (m) {
-            return m && typeof m === "object" && typeof m.text === "string" && m.text.trim();
+        const headers = Object.assign({}, options && options.headers);
+        const visitorId = getVisitorId();
+        if (visitorId) headers["X-Visitor-Id"] = visitorId;
+
+        const resp = await fetch(
+          API_BASE + path,
+          Object.assign({}, options, {
+            headers: headers,
+            signal: controller ? controller.signal : undefined
           })
-          .map(function (m) {
-            return {
-              name: typeof m.name === "string" && m.name.trim() ? m.name : "热心访客",
-              topic: typeof m.topic === "string" && m.topic.trim() ? m.topic : "互动交流",
-              text: m.text,
-              time: typeof m.time === "string" ? m.time : "",
-              likes: typeof m.likes === "number" && Number.isFinite(m.likes) ? m.likes : 0
-            };
-          });
-        return normalized.length > 0 ? normalized : cloneDefaults();
+        );
+
+        let payload = null;
+        try {
+          payload = await resp.json();
+        } catch (err) {
+          payload = null;
+        }
+
+        if (!resp.ok) {
+          const errMsg =
+            payload && typeof payload.error === "string" && payload.error
+              ? payload.error
+              : "请求失败（HTTP " + resp.status + "），请稍后重试。";
+          const apiError = new Error(errMsg);
+          apiError.status = resp.status;
+          throw apiError;
+        }
+        return payload;
       } catch (err) {
-        return cloneDefaults();
+        if (err && err.name === "AbortError") {
+          throw new Error("网络请求超时，请检查网络后重试。");
+        }
+        if (err && typeof err.status === "number") {
+          throw err;
+        }
+        throw new Error("无法连接留言服务，请检查网络后重试。");
+      } finally {
+        if (timerId !== null) clearTimeout(timerId);
       }
     }
 
-    function saveMsgs(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      } catch (err) {
-        // 浏览器禁用或写满本地存储时降级为当前会话内存态
-      }
+    function createRetryButton(label, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "msgretry";
+      btn.textContent = label;
+      btn.addEventListener("click", onClick);
+      return btn;
     }
-
-    let messages = loadMsgs();
 
     function renderMsgs() {
       if (!msgList) return;
       const fragment = document.createDocumentFragment();
 
-      messages.forEach(function (msg, idx) {
+      if (isLoading && messages.length === 0) {
+        const status = document.createElement("p");
+        status.className = "msgstatus";
+        status.textContent = "正在加载留言…";
+        fragment.appendChild(status);
+        msgList.replaceChildren(fragment);
+        return;
+      }
+
+      if (loadError && !hasLoadedOnce) {
+        const status = document.createElement("div");
+        status.className = "msgstatus is-error";
+        const text = document.createElement("p");
+        text.textContent = loadError;
+        status.appendChild(text);
+        status.appendChild(
+          createRetryButton("重新加载", function () {
+            loadInitialMessages();
+          })
+        );
+        fragment.appendChild(status);
+        if (messages.length === 0) {
+          msgList.replaceChildren(fragment);
+          return;
+        }
+      }
+
+      if (messages.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "msgstatus";
+        empty.textContent = "暂无留言，欢迎写下你的第一条非遗故事！";
+        fragment.appendChild(empty);
+        msgList.replaceChildren(fragment);
+        return;
+      }
+
+      messages.forEach(function (msg) {
         const item = document.createElement("div");
         item.className = "msgitem";
 
@@ -379,7 +482,7 @@
         author.textContent = msg.name + " · [" + msg.topic + "]";
 
         const time = document.createElement("span");
-        time.textContent = msg.time;
+        time.textContent = formatDisplayTime(msg.time);
 
         meta.appendChild(author);
         meta.appendChild(time);
@@ -390,9 +493,11 @@
 
         const likeBtn = document.createElement("button");
         likeBtn.type = "button";
-        likeBtn.className = "likebtn";
-        likeBtn.setAttribute("data-idx", String(idx));
-        likeBtn.textContent = "点赞 (" + msg.likes + ")";
+        likeBtn.className = msg.liked ? "likebtn is-liked" : "likebtn";
+        likeBtn.setAttribute("data-id", String(msg.id));
+        likeBtn.setAttribute("aria-pressed", msg.liked ? "true" : "false");
+        likeBtn.disabled = Boolean(msg.liked);
+        likeBtn.textContent = (msg.liked ? "已点赞" : "点赞") + " (" + msg.likes + ")";
 
         item.appendChild(meta);
         item.appendChild(body);
@@ -400,54 +505,229 @@
         fragment.appendChild(item);
       });
 
+      const remaining = Math.max(0, total - messages.length);
+      if (remaining > 0 || loadMoreError) {
+        const moreWrap = document.createElement("div");
+        moreWrap.className = "msgmorewrap";
+
+        if (loadMoreError) {
+          const errP = document.createElement("p");
+          errP.className = "msgmoreerror";
+          errP.textContent = loadMoreError;
+          moreWrap.appendChild(errP);
+        }
+
+        if (remaining > 0) {
+          const moreBtn = document.createElement("button");
+          moreBtn.type = "button";
+          moreBtn.className = "msgmore";
+          moreBtn.disabled = isLoadingMore;
+          moreBtn.textContent = isLoadingMore
+            ? "加载中…"
+            : "加载更多（剩余 " + remaining + " 条）";
+          moreBtn.addEventListener("click", function () {
+            loadMoreMessages();
+          });
+          moreWrap.appendChild(moreBtn);
+        }
+
+        fragment.appendChild(moreWrap);
+      }
+
       msgList.replaceChildren(fragment);
     }
 
-    if (msgList) {
+    async function loadInitialMessages() {
+      if (!msgList || isLoading) return;
+      isLoading = true;
+      loadError = "";
+      loadMoreError = "";
+      pendingDuringInitial = [];
       renderMsgs();
-      msgList.addEventListener("click", function (e) {
+
+      try {
+        const data = await requestJson("/api/messages?limit=" + PAGE_SIZE + "&offset=0", {
+          method: "GET"
+        });
+        const incoming = Array.isArray(data && data.items) ? data.items : [];
+        const incomingIds = new Set(
+          incoming.map(function (m) {
+            return m.id;
+          })
+        );
+        const merged = [];
+        const seenIds = new Set();
+        let addedLocal = 0;
+
+        pendingDuringInitial.forEach(function (item) {
+          if (!seenIds.has(item.id)) {
+            merged.push(item);
+            seenIds.add(item.id);
+            if (!incomingIds.has(item.id)) addedLocal += 1;
+          }
+        });
+        incoming.forEach(function (item) {
+          if (!seenIds.has(item.id)) {
+            merged.push(item);
+            seenIds.add(item.id);
+          }
+        });
+
+        messages = merged;
+        const serverTotal = typeof (data && data.total) === "number" ? data.total : incoming.length;
+        total = Math.max(serverTotal + addedLocal, messages.length);
+        hasLoadedOnce = true;
+      } catch (err) {
+        loadError = err instanceof Error ? err.message : "加载留言失败，请稍后重试。";
+      } finally {
+        pendingDuringInitial = [];
+        isLoading = false;
+        renderMsgs();
+      }
+    }
+
+    async function loadMoreMessages() {
+      if (!msgList || isLoadingMore || messages.length >= total) return;
+      isLoadingMore = true;
+      loadMoreError = "";
+      moreCreatedDelta = 0;
+      renderMsgs();
+
+      try {
+        const offset = messages.length;
+        const data = await requestJson(
+          "/api/messages?limit=" + PAGE_SIZE + "&offset=" + offset,
+          { method: "GET" }
+        );
+        const incoming = Array.isArray(data && data.items) ? data.items : [];
+        const existingIds = new Set(
+          messages.map(function (m) {
+            return m.id;
+          })
+        );
+        incoming.forEach(function (item) {
+          if (!existingIds.has(item.id)) {
+            messages.push(item);
+            existingIds.add(item.id);
+          }
+        });
+        const serverTotal = typeof (data && data.total) === "number" ? data.total : messages.length;
+        total = Math.max(serverTotal + moreCreatedDelta, messages.length);
+      } catch (err) {
+        loadMoreError = err instanceof Error ? err.message : "加载更多留言失败，请重试。";
+      } finally {
+        moreCreatedDelta = 0;
+        isLoadingMore = false;
+        renderMsgs();
+      }
+    }
+
+    if (msgList) {
+      loadInitialMessages();
+      msgList.addEventListener("click", async function (e) {
         const btn = e.target.closest(".likebtn");
-        if (!btn) return;
-        const idx = parseInt(btn.getAttribute("data-idx"), 10);
-        if (Number.isNaN(idx) || idx < 0 || idx >= messages.length) return;
-        messages[idx].likes += 1;
-        saveMsgs(messages);
-        btn.textContent = "点赞 (" + messages[idx].likes + ")";
+        if (!btn || btn.disabled) return;
+        const id = parseInt(btn.getAttribute("data-id"), 10);
+        if (!Number.isInteger(id) || id <= 0) return;
+
+        btn.disabled = true;
+        try {
+          const data = await requestJson("/api/messages/" + id + "/like", {
+            method: "POST"
+          });
+          const target = messages.find(function (m) {
+            return m.id === id;
+          });
+          if (target) {
+            if (typeof (data && data.likes) === "number") target.likes = data.likes;
+            target.liked = true;
+          }
+          if (btn.isConnected) {
+            btn.classList.add("is-liked");
+            btn.setAttribute("aria-pressed", "true");
+            const count =
+              data && typeof data.likes === "number"
+                ? data.likes
+                : target
+                  ? target.likes
+                  : 0;
+            btn.textContent = "已点赞 (" + count + ")";
+          } else {
+            renderMsgs();
+          }
+          if (data && data.alreadyLiked) {
+            setTip("这条留言你已经点过赞啦。", "");
+          }
+        } catch (err) {
+          if (btn.isConnected) btn.disabled = false;
+          setTip(err instanceof Error ? err.message : "点赞失败，请稍后再试。", "error");
+        }
       });
     }
 
     if (msgForm) {
-      msgForm.addEventListener("submit", function (e) {
+      msgForm.addEventListener("submit", async function (e) {
         e.preventDefault();
+        if (isSubmitting) return;
+
         const nameInput = document.getElementById("mname");
         const topicInput = document.getElementById("mtopic");
         const textInput = document.getElementById("mtext");
-        const tip = document.getElementById("msgtip");
 
         const name = nameInput ? nameInput.value.trim() : "";
-        const topic = topicInput ? topicInput.value : "互动交流";
+        const topic = topicInput ? topicInput.value : "家乡非遗推荐";
         const text = textInput ? textInput.value.trim() : "";
 
         if (!name || !text) {
-          if (tip) tip.textContent = "请完整填写昵称与留言内容后再提交。";
+          setTip("请完整填写昵称与留言内容后再提交。", "error");
           if (!name && nameInput) nameInput.focus();
           else if (textInput) textInput.focus();
           return;
         }
 
-        messages.unshift({
-          name: name,
-          topic: topic,
-          text: text,
-          time: formatLocalDate(new Date()),
-          likes: 1
-        });
-        saveMsgs(messages);
-        msgForm.reset();
-        renderMsgs();
+        isSubmitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "提交中…";
+        }
+        setTip("", "");
 
-        if (tip) {
-          tip.textContent = "提交成功！你的留言已实时展示在下方交流区。";
+        try {
+          const data = await requestJson("/api/messages", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: name, topic: topic, text: text })
+          });
+
+          msgForm.reset();
+          if (data && data.item) {
+            if (!hasLoadedOnce && !isLoading) {
+              messages.unshift(data.item);
+              total = Math.max(total + 1, messages.length);
+              setTip("提交成功！你的留言已公开展示在下方交流区。", "success");
+              loadInitialMessages();
+              return;
+            }
+            if (isLoading) pendingDuringInitial.unshift(data.item);
+            if (isLoadingMore) moreCreatedDelta += 1;
+            const exists = messages.some(function (m) {
+              return m.id === data.item.id;
+            });
+            if (!exists) {
+              messages.unshift(data.item);
+              total += 1;
+            }
+          }
+          renderMsgs();
+          setTip("提交成功！你的留言已公开展示在下方交流区。", "success");
+        } catch (err) {
+          setTip(err instanceof Error ? err.message : "提交失败，请稍后重试。", "error");
+        } finally {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = defaultSubmitText;
+          }
         }
       });
     }

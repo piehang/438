@@ -884,6 +884,77 @@ img {
   text-align: left;
 }
 
+.msgform .msgtip.is-error {
+  color: var(--error);
+}
+
+.msgform .msgtip.is-success {
+  color: var(--success);
+}
+
+.msgform .btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.msgstatus {
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.msgstatus.is-error {
+  background: var(--error-bg);
+  border-style: solid;
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.msgstatus.is-error p {
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.msgmorewrap {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.msgmoreerror {
+  color: var(--error);
+  font-size: 13.5px;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.msgmore,
+.msgretry {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 16px;
+  font-family: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  color: var(--text);
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.msgmore:hover:not(:disabled),
+.msgretry:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.msgmore:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .msgitem {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -909,6 +980,7 @@ img {
 .msgitem .msgbody {
   margin-bottom: 8px;
   text-align: left;
+  white-space: pre-wrap;
   word-break: break-word;
 }
 
@@ -921,12 +993,20 @@ img {
   font-size: 12.5px;
   cursor: pointer;
   color: var(--text);
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
-.likebtn:hover {
+.likebtn:hover:not(:disabled) {
   border-color: var(--primary);
   color: var(--primary);
+}
+
+.likebtn.is-liked,
+.likebtn:disabled {
+  background: var(--surface-warm);
+  border-color: var(--primary);
+  color: var(--primary);
+  cursor: default;
 }
 
 /* 友情链接与页脚版权区 */
